@@ -52,15 +52,22 @@ static int compareMethods(const void *method1, const void *method2) {
 }
 
 + (NSString *)hexStringFromColor:(UIColor *)color {
-    CGFloat red, green, blue, alpha;
-    [color getRed:&red green:&green blue:&blue alpha:&alpha];
+    if (!color) return nil;
+    @try {
+        CGFloat red, green, blue, alpha;
+        BOOL success = [color getRed:&red green:&green blue:&blue alpha:&alpha];
+        if (!success) return nil;
 
-    int redInt = (int)(red * 255.0);
-    int greenInt = (int)(green * 255.0);
-    int blueInt = (int)(blue * 255.0);
-    int alphaInt = (int)(alpha * 255.0);
+        int redInt = (int)(red * 255.0);
+        int greenInt = (int)(green * 255.0);
+        int blueInt = (int)(blue * 255.0);
+        int alphaInt = (int)(alpha * 255.0);
 
-    return [NSString stringWithFormat:@"#%02X%02X%02X%02X", redInt, greenInt, blueInt, alphaInt];
+        return [NSString stringWithFormat:@"#%02X%02X%02X%02X", redInt, greenInt, blueInt, alphaInt];
+    } @catch (NSException *exception) {
+        NSLog(@"[Flora] Failed to get hex string from color: %@", exception);
+        return nil;
+    }
 }
 
 + (UIColor *)colorFromHexString:(NSString *)hexString {
@@ -85,15 +92,22 @@ static int compareMethods(const void *method1, const void *method2) {
 }
 
 + (NSDictionary *)hsvColorWithColor:(UIColor *)color {
-    CGFloat hue, saturation, brightness, alpha;
-    [color getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
+    if (!color) return nil;
+    @try {
+        CGFloat hue, saturation, brightness, alpha;
+        BOOL success = [color getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
+        if (!success) return nil;
 
-    return @{
-        @"hue": @(hue),
-        @"saturation": @(saturation),
-        @"brightness": @(brightness),
-        @"alpha": @(alpha)
-    };
+        return @{
+            @"hue": @(hue),
+            @"saturation": @(saturation),
+            @"brightness": @(brightness),
+            @"alpha": @(alpha)
+        };
+    } @catch (NSException *exception) {
+        NSLog(@"[Flora] Failed to get HSV from color: %@", exception);
+        return nil;
+    }
 }
 
 + (UIColor *)simpleColorWithIndex:(int)index preferences:(NSUserDefaults *)preferences originalColor:(UIColor *)originalColor {
@@ -103,6 +117,8 @@ static int compareMethods(const void *method1, const void *method2) {
 
     NSDictionary *original = [Utilities hsvColorWithColor:originalColor];
     NSDictionary *custom = [Utilities hsvColorWithColor:colorAtKey];
+
+    if (!original || !custom) return originalColor;
 
     id saturationInfluence = [preferences objectForKey:@"floraSaturationInfluence"];
     id lightnessInfluence = [preferences objectForKey:@"floraLightnessInfluence"];

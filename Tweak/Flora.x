@@ -218,7 +218,7 @@ static UIColor *getBubbleColor(NSString *type) {
             NSString *colorFromDefaults = [preferences objectForKey:name] ?: originalColorHex;
             UIColor *parsedColor = [Utilities colorFromHexString:colorFromDefaults];
 
-            return parsedColor;
+            return parsedColor ?: originalColor;
         });
 
         class_addMethod(uiColorClass, newSelector, newImp, method_getTypeEncoding(method));
