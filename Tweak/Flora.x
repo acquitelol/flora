@@ -22,6 +22,14 @@ static BOOL shouldExecute() {
         NSArray *skipList = @[@"AdSheet", @"CoreAuthUI", @"InCallService", @"MessagesNotificationViewService"];
         
         if (!isFileProvider && isApplication && ![skipList containsObject:processName] && ![executablePath containsString:@".appex/"]) {
+            NSString *bundleId = [[NSBundle mainBundle] bundleIdentifier];
+            if (bundleId && preferences) {
+                NSDictionary *disabledApps = [preferences objectForKey:@"disabledApps"];
+                if (disabledApps && [disabledApps[bundleId] boolValue]) {
+                    NSLog(@"[Flora] Blacklisted app '%@'. Skipping execution.", bundleId);
+                    return NO;
+                }
+            }
             return YES;
         }
     }
@@ -37,18 +45,6 @@ static void init_preferences() {
     bool libSandyError = result == kLibSandyErrorXPCFailure;
     NSString *suiteName = libSandyError ? BUNDLE_ID : FS_PREFERENCES(BUNDLE_ID);
     preferences = [[NSUserDefaults alloc] initWithSuiteName:suiteName];
-
-    id disableInAppsObject = [preferences objectForKey:@"disableInApps"];
-    [preferences setObject:disableInAppsObject forKey:@"staticDisableInApps"];
-    BOOL isDisabledInApps = [preferences boolForKey:@"staticDisableInApps"];
-
-    // If the user has disabled Flora in apps, then load preferences again with just the bundle id
-    // This won't exist in the context of the sandbox, so none of the colors would be themed anymore.
-    // The only problem is that this requires a respring to turn off
-    // TODO: See if it's possible to use a FloraPreferenceObserver here
-    if (isDisabledInApps) {
-        preferences = [[NSUserDefaults alloc] initWithSuiteName:BUNDLE_ID];
-    }
 }
 
 static UIColor *getBubbleColor(NSString *type) {

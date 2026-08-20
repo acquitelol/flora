@@ -5,7 +5,6 @@
     FloraPreferenceObserver *primaryColorObserver;
     FloraPreferenceObserver *secondaryColorObserver;
     FloraPreferenceObserver *enableObserver;
-    FloraPreferenceObserver *disableInAppsObserver;
     NSUserDefaults *preferences;
     UIButton *respringButton;
 }
@@ -15,7 +14,6 @@
 
     preferences = [[NSUserDefaults alloc] initWithSuiteName:BUNDLE_ID];
     BOOL staticEnabled = [[preferences objectForKey:@"staticEnabled"] boolValue];
-    BOOL staticDisableInApps = [[preferences objectForKey:@"staticDisableInApps"] boolValue];
     [self initRespringButton:staticEnabled];
 
     modeObserver = [[FloraPreferenceObserver alloc] initWithKey:@"mode" withChangeHandler:^() {
@@ -38,14 +36,6 @@
                             respringButton.alpha = staticEnabled == currentEnabled ? 0.0 : 1.0;
                         } 
                         completion:nil];
-    }];
-
-    disableInAppsObserver = [[FloraPreferenceObserver alloc] initWithKey:@"disableInApps" withChangeHandler:^() {
-        BOOL currentDisableInApps = [[preferences objectForKey:@"disableInApps"] boolValue];
-
-        if (staticDisableInApps != currentDisableInApps) {
-            [self promptToRespring];
-        }
     }];
 
     return self;

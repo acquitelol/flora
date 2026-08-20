@@ -354,15 +354,13 @@
 		</dict>
         <dict>
 			<key>cell</key>
-			<string>PSSwitchCell</string>
+			<string>PSLinkCell</string>
 			<key>label</key>
 			<string>Disable in Apps</string>
-            <key>key</key>
-            <string>disableInApps</string>
-            <key>default</key>
-            <false/>
-            <key>defaults</key>
-            <string>com.rosiepie.flora</string>
+            <key>detail</key>
+            <string>FloraAppListViewController</string>
+            <key>isController</key>
+            <true/>
             <key>iconImageSystem</key>
             <dict>
                 <key>name</key>
