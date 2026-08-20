@@ -390,8 +390,21 @@
 			<string>PSGroupCell</string>
 			<key>label</key>
 			<string>✦   About</string>
-            <key>id</key>
-            <string>credits</string>
+		</dict>
+        <dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>id</key>
+			<string>credits</string>
+			<key>label</key>
+			<string>About Flora</string>
+			<key>action</key>
+			<string>showReadme</string>
+            <key>iconImageSystem</key>
+            <dict>
+                <key>name</key>
+                <string>info.circle</string>
+            </dict>
 		</dict>
         <dict>
             <key>cell</key>

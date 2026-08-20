@@ -73,8 +73,7 @@
 
         for (PSSpecifier *specifier in baseSpecifiers) {
             if ([[specifier propertyForKey:@"id"] isEqualToString:@"credits"]) {
-                [specifier setProperty:[NSString stringWithFormat:@"© Rosie (acquitelol) 2024 • %@/%@", BUNDLE_ID, PACKAGE_SCHEME] forKey:@"footerText"];
-                [specifier setProperty:@YES forKey:@"isStaticText"];
+                [specifier setProperty:@"© Rosie • Modified by GusToughSon • v1.1.5-4" forKey:@"title"];
             }
 
             // Parse icon images as SF Symbols, similar to how Cephei does it but a slightly lighter implementation
@@ -362,6 +361,35 @@
     
     UIAlertController *successAlert = [Utilities alertWithDescription:@"Successfully reset colors to default! (≧◡≦)"];
     [self presentViewController:successAlert animated:YES completion:nil];
+}
+
+- (void)showReadme {
+    NSBundle *bundle = [NSBundle bundleForClass:[self class]];
+    NSString *readmePath = [bundle pathForResource:@"README" ofType:@"md"];
+    NSString *readmeContent = [NSString stringWithContentsOfFile:readmePath encoding:NSUTF8StringEncoding error:nil];
+
+    UIViewController *readmeViewController = [[UIViewController alloc] init];
+    readmeViewController.title = @"About Flora";
+    
+    UITextView *textView = [[UITextView alloc] initWithFrame:readmeViewController.view.bounds];
+    textView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    textView.text = readmeContent ?: @"README.md not found.";
+    textView.editable = NO;
+    textView.font = [UIFont systemFontOfSize:14];
+    textView.textContainerInset = UIEdgeInsetsMake(15, 15, 15, 15);
+    
+    [readmeViewController.view addSubview:textView];
+    
+    UINavigationController *navController = [[UINavigationController alloc] initWithRootViewController:readmeViewController];
+    
+    UIBarButtonItem *closeButton = [[UIBarButtonItem alloc] initWithTitle:@"Close" style:UIBarButtonItemStyleDone target:self action:@selector(dismissReadme:)];
+    readmeViewController.navigationItem.rightBarButtonItem = closeButton;
+    
+    [self presentViewController:navController animated:YES completion:nil];
+}
+
+- (void)dismissReadme:(id)sender {
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 @end

@@ -1,72 +1,66 @@
-# <img src="Preferences/Resources/FullIcon.png" style="width: 3rem; margin-right: 0.3rem; margin-bottom: 0.3rem" align="center"> Flora - iOS 14-16
+# 🌸 Flora - iOS 14-16 Color Customizer
 
-## A tweak to customize all of your iOS colors!
+A modern, native iOS tweak to customize all of your iOS system and application colors. Flora is designed to be the successor to older color customizers like Kaleidoscope or Spectrum, but rewritten for modern jailbreaks (iOS 14-16+) with a premium feel and extensive options.
 
-#### Flora was built to be the successor to older tweaks like [Kaleidoscope](https://sparkdev.me/) or [Spectrum](https://github.com/Skittyblock/Spectrum), but with a modern feel, built for the today, to run on iOS 14+.
+---
 
-<div style="overflow-x: auto;">
-  <table>
-    <tr>
-      <td width="33%">
-        <div>
-            <img src="Screenshots/Flora.png" />
-        </div>
-      </td>
-      <td width="33%">
-        <div>
-            <img src="Screenshots/Simple.PNG" />
-        </div>
-      </td>
-      <td width="33%" >
-        <div>
-            <img src="Screenshots/Useful.png" />
-        </div>
-      </td>
-    </tr>
-  </table>
-</div>
+### ₊˚♡︎ Created with ₊˚♡︎ by Rosie
+### ✦ Modified by: GusToughSon
 
-### ✩ *If you like this project, consider giving it a star!* ✩
+---
 
-### ♡ **Features**
+## ✦ Features
 
-- **Simple** Mode:
-    - **2 colors** theme the entirety of iOS.
-    - The colors have a 40% saturation influence by default.
-    - The colors have a 20% lightness influence by default.
-    - The alpha of the colors has no influence.
-    - You can choose your own influences. For example, a saturation influence of 0 means that the color uses its original saturation while a saturation influence of 1 means that it uses the saturation of the original color. The lightness influence works the same way! You can also go in-between, and find the best influence for your colors!
+### 🌸 Simple Mode
+* **Two-Color System:** Easily theme the entirety of iOS using a **Primary** and a **Secondary** color selection.
+* **Smart Color Influence:**
+  * **Saturation Influence:** Tune how much the custom color alters the original color's saturation (default is 40%).
+  * **Lightness Influence:** Tune how much the custom color alters the original color's lightness (default is 20%).
+  * Set it to `0` to keep original saturation/lightness, or `1` to apply custom values fully.
 
-- **Advanced** Mode:
-    - You can choose every color manually.
-    - The alpha of the color you choose does influence the real color.
+### ⚙️ Advanced Mode
+* **Component-Level Customization:** Select and customize color palettes for base UI elements individually:
+  * **Base Colors:** Standard core hues (black, white, gray, bubbles, separator colors).
+  * **System Colors:** Core iOS system colors (red, orange, yellow, green, blue, purple, pink, teal, indigo).
+  * **Dynamic Colors:** Backgrounds, labels, placeholders, and interactive elements.
+  * **Table Colors:** Table cells, backgrounds, headers, footers, and separators.
+  * **Other Colors:** Music tint color, etc.
+* **Alpha Support:** Alpha transparency on your chosen colors behaves natively and affects the final rendered elements.
 
-- Allows you to **Export/Import** your colors!
-  - Simply go to Flora's preferences and tap on the **Export** and **Import** buttons!
+### 🗑️ Reset to Default (New!)
+* **Individual Color Reset:** Long-press on any color picker cell in the settings to open a context menu with a **"Reset to Default"** action. This clears the custom color key and reverts it instantly to the system default.
+* **Reset Tweak Colors:** Under the **Manage** section, click **"Reset Colors"** to delete all custom color selections. This preserves your tweak settings (`enabled`, `mode`, etc.).
+* **List-Specific Reset:** When in submenus (like System Colors or Base Colors), tap the **Trash** icon in the navigation bar to reset only the colors listed in that specific section.
 
-- Colors are themed inside **Apps**!
-  - Enable Flora and watch as your colors magically change in all of your applications too, thanks to [libSandy](https://github.com/opa334/libSandy)
-  - You can disable this from Flora's preference page in **Settings*!
+### 🚫 Disable in Apps / App Blacklist (New!)
+* **Custom App Selection:** Click **"Disable in Apps"** to view a dynamically loaded list of all installed user and system applications.
+* **Selective Bypass:** Toggle switches next to individual apps to prevent Flora from loading inside those processes.
+* **Smart Respring:** Selecting or deselecting blacklisted apps will automatically prompt for a respring **only after exiting the page**, ensuring a smooth configuration workflow.
 
-<hr />
+### 💾 Backup & Sync
+* **Export Data:** Compress and copy your entire custom color theme setup to your clipboard.
+* **Import Data:** Instantly restore shared or saved themes.
 
-> If you have any questions, please [raise an issue](https://github.com/acquitelol/flora/issues/new) :3
+---
 
-### ♡ **How to build**
+## 🛠️ Compilation & Build Guide
 
-- Install **[Theos](https://theos.dev/docs/installation)** if you haven't already.
-- Install **[LibGcUniversal](https://github.com/MrGcGamer/LibGcUniversalDocumentation?tab=readme-ov-file#installation-in-theos)** (also install the library on your device from [Havoc](sileo://source/https://havoc.app/))
-- Install **[libSandy](https://github.com/opa334/libSandy?tab=readme-ov-file#functions-provided-by-libsandy)** (also install the library on your device from [BigBoss](sileo://source/http://apt.thebigboss.org/repofiles/cydia/))
-- Install **GNU Make** (usually installed via `brew install make` on MacOS)
-- Run `sh ./make.sh` while in this directory and wait for it to build
-- You should find the `Flora.deb` build artifact in `./packages`
-- **You're done!**
+### Prerequisites
+1. **[Theos Development Suite](https://theos.dev/docs/installation)**
+2. **[LibGcUniversal](https://github.com/MrGcGamer/LibGcUniversalDocumentation)** (Install the SDK headers in Theos and the library on your device from Havoc)
+3. **[libSandy](https://github.com/opa334/libSandy)** (Install headers in Theos and library on your device from BigBoss repofiles)
+4. **GNU Make** (via `brew install make` on macOS)
 
-### ♡ **Licensing**
+### Building the Tweak
+To compile and package the tweak for release:
+```bash
+THEOS=/Users/kylebishop/theos FINALPACKAGE=1 make package
+```
+The compiled release package will be located in the `./packages/` directory as `com.rosiepie.flora_1.1.5-4_iphoneos-arm64.deb`.
 
-- Copyright © 2023 Rosie ([acquitelol](https://github.com/acquitelol))
-- For licensing, please view the [LICENSE](https://github.com/acquitelol/flora/blob/main/LICENSE) file.
+---
 
-<hr />
-
-<a href="#top">⇡ Back to top️!</a>
+## 📄 Licensing & Copyright
+* **Original Tweak:** Copyright © 2023 Rosie ([acquitelol](https://github.com/acquitelol))
+* **Modifications & Updates:** GusToughSon
+* For licensing details, please view the [LICENSE](https://github.com/acquitelol/flora/blob/main/LICENSE) file.
