@@ -1,6 +1,6 @@
-# 🌸 Flora - iOS 14-17 Color Customizer
+# 🌸 Flora - iOS 15-18 Color Customizer
 
-A modern, native iOS tweak to customize all of your iOS system and application colors. Flora is designed to be the successor to older color customizers like Kaleidoscope or Spectrum, but rewritten for modern jailbreaks (iOS 14-17+ on Dopamine 3 & Relaxin) with a premium feel and extensive options.
+A modern, native iOS tweak to customize all of your iOS system and application colors. Flora is designed to be the successor to older color customizers like Kaleidoscope or Spectrum, but rewritten for modern jailbreaks (iOS 15.0 through 18.x+ on Dopamine & Relaxin) with a premium feel and extensive options.
 
 ---
 
