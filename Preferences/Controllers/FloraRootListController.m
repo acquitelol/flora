@@ -73,7 +73,7 @@
 
         for (PSSpecifier *specifier in baseSpecifiers) {
             if ([[specifier propertyForKey:@"id"] isEqualToString:@"credits"]) {
-                [specifier setProperty:@"© Rosie • Modified by GusToughSon • v1.1.5-4" forKey:@"title"];
+                [specifier setProperty:@"© Rosie • Modified by GusToughSon • v1.1.5-5" forKey:@"title"];
             }
 
             // Parse icon images as SF Symbols, similar to how Cephei does it but a slightly lighter implementation
