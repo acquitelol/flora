@@ -302,6 +302,19 @@
                 <string>square.and.arrow.up</string>
             </dict>
 		</dict>
+        <dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Reset Colors</string>
+			<key>action</key>
+			<string>promptToResetColors</string>
+            <key>iconImageSystem</key>
+            <dict>
+                <key>name</key>
+                <string>trash</string>
+            </dict>
+		</dict>
 
         <dict>
 			<key>cell</key>
