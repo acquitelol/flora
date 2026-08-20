@@ -22,6 +22,14 @@ static BOOL shouldExecute() {
         NSArray *skipList = @[@"AdSheet", @"CoreAuthUI", @"InCallService", @"MessagesNotificationViewService"];
         
         if (!isFileProvider && isApplication && ![skipList containsObject:processName] && ![executablePath containsString:@".appex/"]) {
+            NSString *bundleId = [[NSBundle mainBundle] bundleIdentifier];
+            if (bundleId && preferences) {
+                NSDictionary *disabledApps = [preferences objectForKey:@"disabledApps"];
+                if (disabledApps && [disabledApps[bundleId] boolValue]) {
+                    NSLog(@"[Flora] Blacklisted app '%@'. Skipping execution.", bundleId);
+                    return NO;
+                }
+            }
             return YES;
         }
     }
@@ -37,18 +45,6 @@ static void init_preferences() {
     bool libSandyError = result == kLibSandyErrorXPCFailure;
     NSString *suiteName = libSandyError ? BUNDLE_ID : FS_PREFERENCES(BUNDLE_ID);
     preferences = [[NSUserDefaults alloc] initWithSuiteName:suiteName];
-
-    id disableInAppsObject = [preferences objectForKey:@"disableInApps"];
-    [preferences setObject:disableInAppsObject forKey:@"staticDisableInApps"];
-    BOOL isDisabledInApps = [preferences boolForKey:@"staticDisableInApps"];
-
-    // If the user has disabled Flora in apps, then load preferences again with just the bundle id
-    // This won't exist in the context of the sandbox, so none of the colors would be themed anymore.
-    // The only problem is that this requires a respring to turn off
-    // TODO: See if it's possible to use a FloraPreferenceObserver here
-    if (isDisabledInApps) {
-        preferences = [[NSUserDefaults alloc] initWithSuiteName:BUNDLE_ID];
-    }
 }
 
 static UIColor *getBubbleColor(NSString *type) {
@@ -194,38 +190,40 @@ static UIColor *getBubbleColor(NSString *type) {
     %init(Base)
 
     [Utilities loopUIColorWithBlock:^(unsigned int index, SEL selector, NSString *name, Method method, Class uiColorClass) {
-       __block UIColor *(*originalColorWithCGColor)(id self, SEL _cmd);
+        SEL newSelector = NSSelectorFromString([NSString stringWithFormat:@"flora_swizzle_%@", name]);
+        
+        IMP newImp = imp_implementationWithBlock(^(id self, SEL _cmd) {
+            UIColor *originalColor = ((UIColor *(*)(id, SEL))objc_msgSend)(self, newSelector);
+            
+            // Disable tintColor in google services
+            if ([[[NSBundle mainBundle] bundleIdentifier] hasPrefix:@"com.google"] && [name isEqualToString:@"tintColor"]) {
+                return originalColor;
+            }
 
-        MSHookMessageEx(
-            uiColorClass,
-            selector,
-            imp_implementationWithBlock(^(id self, SEL _cmd) {
-                UIColor *originalColor = originalColorWithCGColor(self, _cmd);
-                
-                // Disable tintColor in google services
-                if ([[[NSBundle mainBundle] bundleIdentifier] hasPrefix:@"com.google"] && [name isEqualToString:@"tintColor"]) {
-                    return originalColor;
-                }
+            if ([name isEqualToString:@"whiteColor"] && ![preferences boolForKey:@"whiteColorEnabled"]) {
+                return originalColor;
+            }
 
-                if ([name isEqualToString:@"whiteColor"] && ![preferences boolForKey:@"whiteColorEnabled"]) {
-                    return originalColor;
-                }
+            if ([[preferences objectForKey:@"mode"] isEqualToString:@"Simple"]) {
+                return [Utilities simpleColorWithIndex:index preferences:preferences originalColor:originalColor];
+            }
 
-                if ([[preferences objectForKey:@"mode"] isEqualToString:@"Simple"]) {
-                    return [Utilities simpleColorWithIndex:index preferences:preferences originalColor:originalColor];
-                }
+            // It's necessary to use NSUserDefaults instead of GcColorPickerUtils here
+            // so that we can take advantage of libSandy for the preferences
+            NSString *originalColorHex = [Utilities hexStringFromColor:originalColor];
+            NSString *colorFromDefaults = [preferences objectForKey:name] ?: originalColorHex;
+            UIColor *parsedColor = [Utilities colorFromHexString:colorFromDefaults];
 
-                // It's necessary to use NSUserDefaults instead of GcColorPickerUtils here
-                // so that we can take advantage of libSandy for the preferences
-                NSString *originalColorHex = [Utilities hexStringFromColor:originalColor];
-                NSString *colorFromDefaults = [preferences objectForKey:name] ?: originalColorHex;
-                UIColor *parsedColor = [Utilities colorFromHexString:colorFromDefaults];
+            return parsedColor ?: originalColor;
+        });
 
-                return parsedColor;
-            }),
-            (IMP *)&originalColorWithCGColor
-        ); 
+        class_addMethod(uiColorClass, newSelector, newImp, method_getTypeEncoding(method));
+        
+        Method originalMethod = class_getClassMethod(NSClassFromString(@"UIColor"), selector);
+        Method newMethod = class_getClassMethod(NSClassFromString(@"UIColor"), newSelector);
+        method_exchangeImplementations(originalMethod, newMethod);
     }];
+
 
     #pragma mark - Music Hooks
     if ([[[NSBundle mainBundle] bundleIdentifier] isEqualToString:@"com.apple.Music"]) {

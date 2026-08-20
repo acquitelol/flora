@@ -6,7 +6,7 @@
     self = [super init];
 
     if (self) {
-		[self initRespringButton];
+		[self initNavigationButtons];
     }
 
     return self;
@@ -60,16 +60,24 @@
     [self setLastSearchBarTextLength:0];
 }
 
-- (void)initRespringButton {
-	UIButton *respringButton = [UIButton buttonWithType:UIButtonTypeCustom];
-	respringButton.frame = CGRectMake(0, 0, 21, 24);
-	[respringButton setImage:[[UIImage systemImageNamed:@"arrow.counterclockwise"] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] forState:UIControlStateNormal];
-	respringButton.contentVerticalAlignment = UIControlContentVerticalAlignmentFill;
-	respringButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
-    [respringButton addTarget:self action:@selector(promptToRespring) forControlEvents:UIControlEventTouchUpInside];
+- (void)initNavigationButtons {
+    UIButton *resetButton = [UIButton buttonWithType:UIButtonTypeCustom];
+    resetButton.frame = CGRectMake(0, 0, 21, 24);
+    [resetButton setImage:[[UIImage systemImageNamed:@"trash"] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] forState:UIControlStateNormal];
+    resetButton.contentVerticalAlignment = UIControlContentVerticalAlignmentFill;
+    resetButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+    [resetButton addTarget:self action:@selector(promptToResetColors) forControlEvents:UIControlEventTouchUpInside];
+    UIBarButtonItem *resetButtonItem = [[UIBarButtonItem alloc] initWithCustomView:resetButton];
 
-	UIBarButtonItem *respringButtonItem = [[UIBarButtonItem alloc] initWithCustomView:respringButton];
-	self.navigationItem.rightBarButtonItem = respringButtonItem;
+    UIButton *respringButton = [UIButton buttonWithType:UIButtonTypeCustom];
+    respringButton.frame = CGRectMake(0, 0, 21, 24);
+    [respringButton setImage:[[UIImage systemImageNamed:@"arrow.counterclockwise"] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] forState:UIControlStateNormal];
+    respringButton.contentVerticalAlignment = UIControlContentVerticalAlignmentFill;
+    respringButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+    [respringButton addTarget:self action:@selector(promptToRespring) forControlEvents:UIControlEventTouchUpInside];
+    UIBarButtonItem *respringButtonItem = [[UIBarButtonItem alloc] initWithCustomView:respringButton];
+
+    self.navigationItem.rightBarButtonItems = @[respringButtonItem, resetButtonItem];
 }
 
 - (void)promptToRespring {
@@ -78,6 +86,71 @@
     }];
 
 	[self presentViewController:respringAlert animated:YES completion:nil];
+}
+
+- (void)promptToResetColors {
+    UIAlertController *resetColorsAlert = [Utilities alertWithDescription:@"Are you sure you want to reset all colors in this list to default?" handler:^{
+        [self resetColors];
+    }];
+
+    [self presentViewController:resetColorsAlert animated:YES completion:nil];
+}
+
+- (void)resetColors {
+    NSUserDefaults *userDefaults = [[NSUserDefaults alloc] initWithSuiteName:BUNDLE_ID];
+    NSArray *allSpecifiers = [self specifiers];
+    BOOL modified = NO;
+    for (PSSpecifier *specifier in allSpecifiers) {
+        NSString *key = [specifier propertyForKey:@"key"];
+        if (key) {
+            [userDefaults removeObjectForKey:key];
+            modified = YES;
+        }
+    }
+    if (modified) {
+        [userDefaults synchronize];
+        [self reloadSpecifiers];
+    }
+    UIAlertController *successAlert = [Utilities alertWithDescription:@"Successfully reset colors in this list! (≧◡≦)"];
+    [self presentViewController:successAlert animated:YES completion:nil];
+}
+
+- (UIContextMenuConfiguration *)tableView:(UITableView *)tableView contextMenuConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath point:(CGPoint)point {
+    PSSpecifier *specifier = [self specifierAtIndexPath:indexPath];
+    if (!specifier) return nil;
+
+    NSString *key = [specifier propertyForKey:@"key"];
+    NSString *defaults = [specifier propertyForKey:@"defaults"];
+    id cellClass = [specifier propertyForKey:@"cellClass"];
+
+    BOOL isColorCell = NO;
+    if (cellClass) {
+        if ([cellClass isKindOfClass:[NSString class]]) {
+            isColorCell = [cellClass isEqualToString:@"GcColorPickerCell"];
+        } else {
+            isColorCell = (cellClass == NSClassFromString(@"GcColorPickerCell") || [cellClass isSubclassOfClass:NSClassFromString(@"GcColorPickerCell")]);
+        }
+    }
+
+    if (!isColorCell || !key || !defaults) return nil;
+
+    NSUserDefaults *userDefaults = [[NSUserDefaults alloc] initWithSuiteName:defaults];
+    if (![userDefaults objectForKey:key]) {
+        return nil;
+    }
+
+    return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu * _Nullable(NSArray<UIMenuElement *> * _Nonnull suggestedActions) {
+        UIAction *resetAction = [UIAction actionWithTitle:@"Reset to Default"
+                                                    image:[UIImage systemImageNamed:@"trash"]
+                                               identifier:nil
+                                                  handler:^(__kindof UIAction * _Nonnull action) {
+            [userDefaults removeObjectForKey:key];
+            [userDefaults synchronize];
+            [self reloadSpecifier:specifier];
+        }];
+        resetAction.attributes = UIMenuElementAttributesDestructive;
+        return [UIMenu menuWithTitle:@"" children:@[resetAction]];
+    }];
 }
 
 - (PSSpecifier *)generateSpecifierWithName:(NSString *)name parsedName:(NSString *)parsedName hexColor:(NSString *)hexColor {

@@ -6,7 +6,6 @@
 #import <Foundation/Foundation.h>
 #import <Preferences/PSSpecifier.h>
 #import <Preferences/PSTableCell.h>
-#import <GcUniversal/GcColorPickerUtils.h>
 #import <zlib.h>
 #import <substrate.h>
 #import <spawn.h>

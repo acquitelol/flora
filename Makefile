@@ -1,6 +1,6 @@
 export ARCHS = arm64 arm64e
 THEOS_PACKAGE_SCHEME = rootless
-TARGET := iphone:clang:latest:14.0
+TARGET := iphone:clang:16.5:14.0
 SUBPROJECTS = Tweak Preferences
 # FINALPACKAGE = 1
 

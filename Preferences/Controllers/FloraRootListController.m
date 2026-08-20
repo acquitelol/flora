@@ -5,7 +5,6 @@
     FloraPreferenceObserver *primaryColorObserver;
     FloraPreferenceObserver *secondaryColorObserver;
     FloraPreferenceObserver *enableObserver;
-    FloraPreferenceObserver *disableInAppsObserver;
     NSUserDefaults *preferences;
     UIButton *respringButton;
 }
@@ -15,7 +14,6 @@
 
     preferences = [[NSUserDefaults alloc] initWithSuiteName:BUNDLE_ID];
     BOOL staticEnabled = [[preferences objectForKey:@"staticEnabled"] boolValue];
-    BOOL staticDisableInApps = [[preferences objectForKey:@"staticDisableInApps"] boolValue];
     [self initRespringButton:staticEnabled];
 
     modeObserver = [[FloraPreferenceObserver alloc] initWithKey:@"mode" withChangeHandler:^() {
@@ -38,14 +36,6 @@
                             respringButton.alpha = staticEnabled == currentEnabled ? 0.0 : 1.0;
                         } 
                         completion:nil];
-    }];
-
-    disableInAppsObserver = [[FloraPreferenceObserver alloc] initWithKey:@"disableInApps" withChangeHandler:^() {
-        BOOL currentDisableInApps = [[preferences objectForKey:@"disableInApps"] boolValue];
-
-        if (staticDisableInApps != currentDisableInApps) {
-            [self promptToRespring];
-        }
     }];
 
     return self;
@@ -83,8 +73,7 @@
 
         for (PSSpecifier *specifier in baseSpecifiers) {
             if ([[specifier propertyForKey:@"id"] isEqualToString:@"credits"]) {
-                [specifier setProperty:[NSString stringWithFormat:@"© Rosie (acquitelol) 2024 • %@/%@", BUNDLE_ID, PACKAGE_SCHEME] forKey:@"footerText"];
-                [specifier setProperty:@YES forKey:@"isStaticText"];
+                [specifier setProperty:@"© Rosie • Modified by GusToughSon • v1.1.5-arm64e-v7" forKey:@"title"];
             }
 
             // Parse icon images as SF Symbols, similar to how Cephei does it but a slightly lighter implementation
@@ -301,6 +290,106 @@
 
     UIAlertController *failedAlert = [Utilities alertWithDescription:debugInformation];
     [self presentViewController:failedAlert animated:YES completion:nil];
+}
+
+- (UIContextMenuConfiguration *)tableView:(UITableView *)tableView contextMenuConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath point:(CGPoint)point {
+    PSSpecifier *specifier = [self specifierAtIndexPath:indexPath];
+    if (!specifier) return nil;
+
+    NSString *key = [specifier propertyForKey:@"key"];
+    NSString *defaults = [specifier propertyForKey:@"defaults"];
+    id cellClass = [specifier propertyForKey:@"cellClass"];
+
+    BOOL isColorCell = NO;
+    if (cellClass) {
+        if ([cellClass isKindOfClass:[NSString class]]) {
+            isColorCell = [cellClass isEqualToString:@"GcColorPickerCell"];
+        } else {
+            isColorCell = (cellClass == NSClassFromString(@"GcColorPickerCell") || [cellClass isSubclassOfClass:NSClassFromString(@"GcColorPickerCell")]);
+        }
+    }
+
+    if (!isColorCell || !key || !defaults) return nil;
+
+    NSUserDefaults *userDefaults = [[NSUserDefaults alloc] initWithSuiteName:defaults];
+    if (![userDefaults objectForKey:key]) {
+        return nil;
+    }
+
+    return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu * _Nullable(NSArray<UIMenuElement *> * _Nonnull suggestedActions) {
+        UIAction *resetAction = [UIAction actionWithTitle:@"Reset to Default"
+                                                    image:[UIImage systemImageNamed:@"trash"]
+                                               identifier:nil
+                                                  handler:^(__kindof UIAction * _Nonnull action) {
+            [userDefaults removeObjectForKey:key];
+            [userDefaults synchronize];
+            [self reloadSpecifier:specifier];
+        }];
+        resetAction.attributes = UIMenuElementAttributesDestructive;
+        return [UIMenu menuWithTitle:@"" children:@[resetAction]];
+    }];
+}
+
+- (void)promptToResetColors {
+    UIAlertController *resetColorsAlert = [Utilities alertWithDescription:@"Are you sure you want to reset all colors to default?" handler:^{
+        [self resetColors];
+    }];
+
+    [self presentViewController:resetColorsAlert animated:YES completion:nil];
+}
+
+- (void)resetColors {
+    NSUserDefaults *userDefaults = [[NSUserDefaults alloc] initWithSuiteName:BUNDLE_ID];
+    
+    NSArray *excludeKeys = @[
+        @"enabled",
+        @"staticEnabled",
+        @"mode",
+        @"disableInApps",
+        @"staticDisableInApps",
+        @"whiteColorEnabled"
+    ];
+    
+    for (NSString *key in [userDefaults dictionaryRepresentation]) {
+        if (![excludeKeys containsObject:key]) {
+            [userDefaults removeObjectForKey:key];
+        }
+    }
+    
+    [userDefaults synchronize];
+    [self reloadSpecifiers];
+    
+    UIAlertController *successAlert = [Utilities alertWithDescription:@"Successfully reset colors to default! (≧◡≦)"];
+    [self presentViewController:successAlert animated:YES completion:nil];
+}
+
+- (void)showReadme {
+    NSBundle *bundle = [NSBundle bundleForClass:[self class]];
+    NSString *readmePath = [bundle pathForResource:@"README" ofType:@"md"];
+    NSString *readmeContent = [NSString stringWithContentsOfFile:readmePath encoding:NSUTF8StringEncoding error:nil];
+
+    UIViewController *readmeViewController = [[UIViewController alloc] init];
+    readmeViewController.title = @"About Flora";
+    
+    UITextView *textView = [[UITextView alloc] initWithFrame:readmeViewController.view.bounds];
+    textView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    textView.text = readmeContent ?: @"README.md not found.";
+    textView.editable = NO;
+    textView.font = [UIFont systemFontOfSize:14];
+    textView.textContainerInset = UIEdgeInsetsMake(15, 15, 15, 15);
+    
+    [readmeViewController.view addSubview:textView];
+    
+    UINavigationController *navController = [[UINavigationController alloc] initWithRootViewController:readmeViewController];
+    
+    UIBarButtonItem *closeButton = [[UIBarButtonItem alloc] initWithTitle:@"Close" style:UIBarButtonItemStyleDone target:self action:@selector(dismissReadme:)];
+    readmeViewController.navigationItem.rightBarButtonItem = closeButton;
+    
+    [self presentViewController:navController animated:YES completion:nil];
+}
+
+- (void)dismissReadme:(id)sender {
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 @end
